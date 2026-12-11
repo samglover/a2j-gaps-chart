@@ -1,0 +1,436 @@
+<!--
+This chart appears in "Measuring the access-to-justice gap" by Sam Glover
+https://samglover.net/access-to-justice-gap-measurements/
+
+This code is available at https://github.com/samglover/a2j-gaps-chart
+
+This code is © 1999 Sam Glover and licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0). To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/ 
+
+If you share or adapt this chart, include a link to "Measuring the access-to-justice gap," found at https://samglover.net/access-to-justice-gap-measurements/
+
+The chart is rendered with Chart.js (https://www.chartjs.org/), which is released under the MIT License and is not covered by this file's license.
+-->
+
+<!-- Chart filter buttons -->
+<div class="chart-filters" role="group" aria-label="Filter chart data">
+  <style type="text/css">
+    @layer {
+      /* These defaults make the chart look nice when this file is viewed directly in a browser. My WordPress theme's `:root` and `body` rules override them. */
+      :root {
+        --wp--custom--border--radius--normal: 2px;
+        --wp--custom--border--width--normal: 1px;
+        --wp--custom--typography--line-height--sm: 1.15;
+        --wp--preset--color--gray-wash: rgb(0, 0, 0, .1);
+        --wp--preset--color--light-text: SlateGray;
+        --wp--preset--spacing--20: .44rem;
+        --wp--preset--spacing--40: 1rem;
+        --wp--preset--font-size--xs: clamp(.64rem, 0.64rem + ((1vw - 0.2rem) * 0.364), .8rem);
+        --wp--preset--font-size--sm: clamp(.8rem, 0.8rem + ((1vw - 0.2rem) * 0.455), 1rem);
+        --wp--preset--shadow--box-shadow-sm: 2.5px 2.5px var(--wp--preset--color--gray-wash);
+      }
+
+      body {
+        font-family: system-ui;
+      }
+    }
+
+    @scope {
+      :scope {
+        align-items: start;
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--wp--preset--spacing--40);
+  
+        .wp-element-button {
+          background-color: transparent;
+          border-style: solid;
+          display: inline-block;
+          line-height: var(--wp--custom--typography--line-height--sm);
+          text-decoration: none;
+          text-transform: inherit;
+          
+          &:hover {
+            cursor: pointer;
+          }
+        }
+      
+        .chart-filter__label {
+          font-size: var(--wp--preset--font-size--sm);
+          margin-top: var(--wp--preset--spacing--20);
+          margin-bottom: calc(.5 * var(--wp--preset--spacing--20));
+        }
+      
+        .chart-filter__buttons {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: calc( .5 * var(--wp--preset--spacing--20) );
+          margin-bottom: var(--wp--preset--spacing--40);
+      
+          .chart-filter__button.wp-element-button {
+            border-radius: var(--wp--custom--border--radius--normal);
+            border-width: var(--wp--custom--border--width--normal);
+            color: var(--wp--preset--color--light-text);
+            font-size: var(--wp--preset--font-size--xs);
+            padding: .125em .625em;
+      
+            &:hover {
+              box-shadow: var(--wp--preset--shadow--box-shadow-sm);
+            }
+      
+            &.active-filter {
+              background-color: var(--wp--preset--color--light-text);
+              border-color: var(--wp--preset--color--light-text);
+              color: white;
+            }
+          }
+        }
+      }
+    }
+  </style>
+  
+  <div class="chart-filter__container">
+    <p class="chart-filter__label">Gap measured</p>
+    <div class="chart-filter__buttons" data-filter="gap">
+      <button type="button" class="wp-element-button chart-filter__button active-filter" data-value="all" aria-pressed="true">All</button>
+      <button type="button" class="wp-element-button chart-filter__button" data-value="justice" aria-pressed="false">Access to justice</button>
+      <button type="button" class="wp-element-button chart-filter__button" data-value="lawyers" aria-pressed="false">Access to lawyers</button>
+    </div>
+  </div>
+  <div class="chart-filter__container">
+    <p class="chart-filter__label">Unit of measure</p>
+    <div class="chart-filter__buttons" data-filter="units">
+      <button type="button" class="wp-element-button chart-filter__button active-filter" data-value="all" aria-pressed="true">All</button>
+      <button type="button" class="wp-element-button chart-filter__button" data-value="people" aria-pressed="false">People</button>
+      <button type="button" class="wp-element-button chart-filter__button" data-value="problems" aria-pressed="false">Problems</button>
+    </div>
+  </div>
+</div>
+
+<!-- Chart element -->
+<div style="width: 100%;">
+  <canvas id="a2j-gap"></canvas>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+
+<!-- Chart data -->
+<script type="text/javascript">
+  const ABAJusticeGap = [
+    {
+      year: 1993,
+      percentage: .71,
+      description: 'of low-income* Americans\' civil legal needs',
+      source_title: 'Legal Needs and Civil Justice',
+      source_attr: 'American Bar Association',
+      footnote: '125% of the Federal Poverty Level',
+      units: 'problems',
+      gap: 'lawyers'
+    },
+    {
+      year: 1993,
+      percentage: .61,
+      description: 'of moderate-income* Americans\' civil legal needs',
+      source_title: 'Legal Needs and Civil Justice',
+      source_attr: 'American Bar Association',
+      footnote: 'From 125% of the Federal Poverty Level up to $60,000',
+      units: 'problems',
+      gap: 'lawyers'
+    },
+  ];
+
+  const LSCJusticeGap = [
+    {
+      year: 2005,
+      percentage: .8,
+      description: 'of low-income* Americans\' civil legal problems',
+      source_title: 'Documenting the Justice Gap in America',
+      source_attr: 'Legal Services Corporation',
+      footnote: 'varied, but mostly 125% of the Federal Poverty Level; synthesis of earlier studies; plotted by publication year',
+      units: 'problems',
+      gap: 'lawyers'
+    },
+    {
+      year: 2009,
+      percentage: .8,
+      description: 'of low-income* Americans\' civil legal problems',
+      source_title: 'Documenting the Justice Gap in America',
+      source_attr: 'Legal Services Corporation',
+      footnote: 'varied, but mostly 125% of the Federal Poverty Level; synthesis of earlier studies; plotted by publication year',
+      units: 'problems',
+      gap: 'lawyers'
+    },
+    {
+      year: 2017,
+      percentage: .86,
+      description: 'of low-income* Americans\' civil legal problems',
+      source_title: 'The Justice Gap: Measuring the Unmet Civil Legal Needs of Low-income Americans',
+      source_attr: 'Legal Services Corporation',
+      footnote: '125% of the Federal Poverty Level',
+      units: 'problems',
+      gap: 'lawyers'
+    },
+    {
+      year: 2021,
+      percentage: .92,
+      description: 'of low-income* Americans\' civil legal problems with substantial impact',
+      source_title: 'The Justice Gap: The Unmet Civil Legal Needs of Low-income Americans',
+      source_attr: 'Legal Services Corporation',
+      footnote: '125% of the Federal Poverty Level',
+      units: 'problems',
+      gap: 'lawyers'
+    },
+    {
+      year: 2021,
+      percentage: .93,
+      description: 'of low-income* Americans\' civil legal problems',
+      source_title: 'The Justice Gap: The Unmet Civil Legal Needs of Low-income Americans',
+      source_attr: 'Legal Services Corporation',
+      footnote: '125% of the Federal Poverty Level',
+      units: 'problems',
+      gap: 'lawyers'
+    },
+  ];
+
+  const stateGaps = [
+    {
+      year: 2002,
+      percentage: .88,
+      description: 'of low-income* Washingtonians\' civil legal problems',
+      source_title: 'The Washington State Civil Legal Needs Study',
+      source_attr: 'Washington State Supreme Court',
+      footnote: '125% of the Federal Poverty Level',
+      units: 'problems',
+      gap: 'lawyers'
+    },
+    {
+      year: 2002,
+      percentage: .85,
+      description: 'of low-income* Washingtonians\' extremely important civil legal problems',
+      source_title: 'The Washington State Civil Legal Needs Study',
+      source_attr: 'Washington State Supreme Court',
+      footnote: '125% of the Federal Poverty Level',
+      units: 'problems',
+      gap: 'lawyers'
+    },
+    // {
+    //   year: 2006,
+    //   percentage: .84,
+    //   description: 'of low-income* Alabamians\' civil legal problems',
+    //   source_title: 'The Legal Needs of Low-Income Alabamians',
+    //   source_attr: 'The Alabama Access to Justice Commission',
+    //   footnote: '125% of the Federal Poverty Level',
+    //   units: 'problems',
+    //   gap: 'lawyers'
+    // },
+    {
+      year: 2014,
+      percentage: .76,
+      description: 'of low-income* Washingtonians with a civil legal problem',
+      source_title: '2015 Washington State Civil Legal Needs Study Update',
+      source_attr: 'Washington State Supreme Court',
+      footnote: '200% of the Federal Poverty Level',
+      units: 'people',
+      gap: 'lawyers'
+    },
+    {
+      year: 2019,
+      percentage: .85,
+      description: 'of Californians\' civil legal problems',
+      source_title: 'The California Justice Gap: Measuring the Unmet Civil Legal Needs of Californians',
+      source_attr: 'The State Bar of California',
+      units: 'problems',
+      gap: 'lawyers'
+    },
+    {
+      year: 2024,
+      percentage: .85,
+      description: 'of Californians\' civil legal problems',
+      source_title: '2024 California Justice Gap Study',
+      source_attr: 'The State Bar of California',
+      units: 'problems',
+      gap: 'lawyers'
+    },
+    {
+      year: 2024,
+      percentage: .77,
+      description: 'of Californians\' civil legal problems with substantial impact',
+      source_title: '2024 California Justice Gap Study',
+      source_attr: 'The State Bar of California',
+      units: 'problems',
+      gap: 'lawyers'
+    },
+  ];
+
+  const otherGaps = [
+    {
+      year: 2018,
+      percentage: .45,
+      description: 'of Americans with a non-trivial civil or administrative legal problem',
+      source_title: 'Dissecting the Justice Gap in 104 Countries',
+      source_attr: 'World Justice Project',
+      units: 'people',
+      gap: 'justice'
+    },
+  ];
+
+  // Compute the axis scales.
+  const gapValues = [...ABAJusticeGap, ...LSCJusticeGap, ...stateGaps, ...otherGaps];
+  const years = gapValues.map(point => point.year);
+  const percentages = gapValues.map(point => point.percentage);
+
+  const xMin = Math.min(...years) - 1;
+  const xMax = new Date().getFullYear();
+  const yMin = Math.floor(100 * Math.min(...percentages)) - 1;
+  const yMax = 100;
+
+  const mapRows = rows => rows.map(({ year, percentage, ...rest }) => ({
+    x: year,
+    y: percentage * 100,
+    ...rest
+  }));
+
+  const dataset = (label, rows) => ({
+    label,
+    type: 'scatter',
+    data: mapRows(rows)
+  });
+
+  // Tooltip numbering: `[n] ` before each line when the tooltip covers more than one point.
+  let a2jGapTooltipItems = [];
+  const tooltipMarker = (items, i) => items.length > 1 ? `[${i + 1}] ` : '';
+
+  Chart.defaults.font.family = "'Jost', sans-serif";
+
+  // Create the chart.
+  const a2jGapChart = new Chart(
+    document.getElementById('a2j-gap'),
+    {
+      data: {
+        datasets: [
+          dataset('ABA', ABAJusticeGap),
+          dataset('LSC', LSCJusticeGap),
+          dataset('US states', stateGaps),
+          dataset('Other', otherGaps)
+        ]
+      },
+      options: {
+        pointRadius: 7.5,
+        hoverRadius: 9,
+        scales: {
+          x: {
+            title: {
+              display: true,
+              text: 'Year data was collected'
+            },
+            type: 'linear',
+            grid: {
+              display: false,
+            },
+            max: xMax,
+            min: xMin,
+            ticks: {
+              callback: value => value.toString(),
+              precision: 0,
+              stepSize: 5
+            }
+          },
+          y: {
+            max: yMax,
+            suggestedMin: yMin,
+            ticks: {
+              callback: value => `${value}%`,
+              stepSize: 10
+            }
+          }
+        },
+        plugins: {
+          legend: {
+            labels: {
+              // Hide datasets that have no points under the current filter.
+              filter: (item, data) => data.datasets[item.datasetIndex].data.length > 0,
+              pointStyle: 'circle',
+              usePointStyle: true
+            }
+          },
+          tooltip: {
+            boxPadding: 5,
+            padding: 7.5,
+            usePointStyle: true,
+            callbacks: {
+              // Chart.js draws all titles, then all labels, then all footers. When points
+              // overlap, number each line ([1], [2], …) so readers can match them up.
+              // `title` runs first on each update, so it records the items for `label` to use.
+              title: items => {
+                a2jGapTooltipItems = items;
+                return items.map((item, i) => {
+                  let point = item.raw;
+                  let attr = point.source_attr ? point.source_attr + ', ' + point.x : '';
+                  return tooltipMarker(items, i) + attr;
+                });
+              },
+              label: context => {
+                let point = context.raw;
+                let label = point.y + '%';
+                if ( point.description ) {
+                  label = label + ' ' + point.description;
+                }
+                return tooltipMarker(a2jGapTooltipItems, a2jGapTooltipItems.indexOf(context)) + label;
+              },
+              footer: items => items
+                .map((item, i) => item.raw.footnote ? tooltipMarker(items, i) + '*' + item.raw.footnote : null)
+                .filter(Boolean)
+            },
+            titleFont: {
+              weight: 'normal'
+            },
+            bodyFont: {
+              size: 14,
+              weight: 'bold'
+            },
+            footerFont: {
+              size: 12,
+              weight: 'normal'
+            }
+          }
+        }
+      }
+    }
+  );
+
+  // Filter buttons: each `.chart-filter__buttons` group filters on the data field named in its
+  // `data-filter` attribute. Groups combine, so a point must match every active filter.
+  const a2jGapAllData = a2jGapChart.data.datasets.map(ds => ds.data);
+  const a2jGapActiveFilters = {};
+
+  document.querySelectorAll('.chart-filters [data-filter]').forEach(group => {
+    const field = group.dataset.filter;
+    const buttons = group.querySelectorAll('button');
+    a2jGapActiveFilters[field] = 'all';
+
+    buttons.forEach(button => {
+      button.addEventListener('click', () => {
+        buttons.forEach(b => {
+          const isActive = b === button;
+          b.classList.toggle('active-filter', isActive);
+          b.setAttribute('aria-pressed', String(isActive));
+        });
+        a2jGapActiveFilters[field] = button.dataset.value;
+
+        a2jGapChart.data.datasets.forEach((ds, i) => {
+          ds.data = a2jGapAllData[i].filter(point =>
+            Object.entries(a2jGapActiveFilters).every(([key, value]) => value === 'all' || point[key] === value)
+          );
+        });
+        a2jGapChart.update();
+      });
+    });
+  });
+</script>
+
+<p>
+  <small>
+    <a href="https://github.com/samglover/a2j-gaps-chart" target="_blank">
+      View chart source code.
+    </a>
+  </small>
+</p>
